@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Back to Content Core</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="doc"><div class="wrap">
+  <h1 id="title">Going back to Content Core…</h1>
+  <p id="say">Instagram has replied. Handing it to Content Core on your PC.</p>
+  <p><a id="again" href="#" hidden>Not moving? Click here.</a></p>
+</div></main>
+<script>
+/*
+ * "Sign in with Instagram" in the Content Core desktop app. Instagram only sends sign-ins to an
+ * https address, so it comes here first and this page passes the reply straight to the app on
+ * this PC (it listens on localhost:47823). Nothing is stored or sent anywhere else.
+ */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var keep = new URLSearchParams();
+  ["code", "state", "error", "error_reason"].forEach(function (k) {
+    var v = q.get(k);
+    if (v && v.length < 2048) keep.set(k, k === "code" ? v.replace(/#_$/, "") : v);
+  });
+  if (!keep.get("state")) {
+    document.getElementById("title").textContent = "Nothing to do here";
+    document.getElementById("say").textContent = "This page is used by the Content Core app when you sign in with Instagram.";
+    return;
+  }
+  var to = "http://localhost:47823/?" + keep.toString();
+  history.replaceState(null, "", location.pathname);
+  var link = document.getElementById("again");
+  link.href = to;
+  link.hidden = false;
+  if (keep.get("error")) document.getElementById("say").textContent = "The sign-in was cancelled. Going back to Content Core to say so.";
+  location.replace(to);
+})();
+</script>
+</body>
+</html>
